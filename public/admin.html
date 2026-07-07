@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SecureApp — Admin Panel</title>
+  <meta name="description" content="SecureApp Administrator Control Panel" />
+  <link rel="stylesheet" href="/css/style.css" />
+  <style>
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(120%);
+      background: #1e2130;
+      border: 1px solid var(--clr-border);
+      border-radius: 99px;
+      padding: 0.7rem 1.5rem;
+      font-size: 0.88rem;
+      color: var(--clr-text);
+      box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+      transition: transform 0.4s cubic-bezier(0.4,0,0.2,1);
+      z-index: 999;
+      white-space: nowrap;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+    .toast-success { border-color: rgba(34,197,94,0.4); color: #86efac; }
+    .toast-error   { border-color: rgba(239,68,68,0.4); color: #fca5a5; }
+
+    .nav-btn-logout {
+      padding: 0.45rem 1rem;
+      font-size: 0.82rem;
+      width: auto;
+    }
+
+    /* Table Styles */
+    .table-container {
+      width: 100%;
+      overflow-x: auto;
+      margin-top: 1.5rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--clr-border);
+      background: rgba(15, 17, 23, 0.4);
+    }
+    .admin-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.9rem;
+    }
+    .admin-table th, .admin-table td {
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--clr-border);
+    }
+    .admin-table th {
+      background: rgba(255, 255, 255, 0.02);
+      font-weight: 600;
+      color: var(--clr-text-dim);
+      text-transform: uppercase;
+      font-size: 0.75rem;
+      letter-spacing: 0.05em;
+    }
+    .admin-table tr:last-child td {
+      border-bottom: none;
+    }
+    .admin-table tbody tr:hover {
+      background: rgba(255, 255, 255, 0.015);
+    }
+
+    /* Switch toggle */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 38px;
+      height: 20px;
+    }
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: rgba(255,255,255,0.1);
+      transition: .3s;
+      border-radius: 20px;
+      border: 1px solid var(--clr-border);
+    }
+    .slider::before {
+      position: absolute;
+      content: "";
+      height: 12px;
+      width: 12px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: .3s;
+      border-radius: 50%;
+    }
+    input:checked + .slider {
+      background-color: var(--clr-success);
+    }
+    input:checked + .slider::before {
+      transform: translateX(18px);
+    }
+
+    /* Search & Filters */
+    .filters-row {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .search-wrap {
+      flex: 1;
+      min-width: 250px;
+      position: relative;
+    }
+    .search-input {
+      width: 100%;
+      background: var(--clr-surface);
+      border: 1px solid var(--clr-border);
+      border-radius: var(--radius-sm);
+      padding: 0.6rem 1rem 0.6rem 2.5rem;
+      color: var(--clr-text);
+      font-family: var(--font-sans);
+      transition: var(--tx-fast);
+    }
+    .search-input:focus {
+      border-color: var(--clr-accent);
+      outline: none;
+      box-shadow: 0 0 0 3px var(--clr-accent-glow);
+    }
+    .search-icon {
+      position: absolute;
+      left: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--clr-text-muted);
+      pointer-events: none;
+    }
+
+    /* Badges */
+    .role-badge {
+      display: inline-block;
+      padding: 0.25rem 0.6rem;
+      font-size: 0.75rem;
+      font-weight: 500;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+    .role-badge.admin {
+      background: rgba(168, 85, 247, 0.15);
+      border: 1px solid rgba(168, 85, 247, 0.3);
+      color: #d8b4fe;
+    }
+    .role-badge.user {
+      background: rgba(108, 99, 255, 0.15);
+      border: 1px solid rgba(108, 99, 255, 0.3);
+      color: #c7d2fe;
+    }
+
+    /* Pagination */
+    .pagination {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 1.5rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .pagination-info {
+      font-size: 0.85rem;
+      color: var(--clr-text-muted);
+    }
+    .pagination-actions {
+      display: flex;
+      gap: 0.5rem;
+    }
+    .btn-pagination {
+      padding: 0.4rem 1rem;
+      font-size: 0.85rem;
+      width: auto;
+    }
+
+    .btn-action-small {
+      padding: 0.35rem 0.7rem;
+      font-size: 0.78rem;
+      border-radius: var(--radius-sm);
+      width: auto;
+      line-height: 1;
+    }
+
+    .action-group {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    
+    .mono {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="dashboard-layout" id="dashboard-root">
+
+    <!-- Navigation -->
+    <nav class="nav" role="navigation" aria-label="Main navigation">
+      <div class="nav-brand">
+        <div class="brand-icon" aria-hidden="true" style="width:32px;height:32px;font-size:0.9rem;">🔐</div>
+        <span class="brand-name">SecureApp Admin</span>
+      </div>
+
+      <div class="nav-actions">
+        <div class="nav-user">
+          <div class="nav-avatar user-initial" style="background: var(--clr-accent-2);" aria-hidden="true">A</div>
+          <span id="nav-username" class="nav-username" aria-label="Logged in admin">Admin</span>
+        </div>
+        <button id="logout-btn" class="btn btn-outline nav-btn-logout" aria-label="Log out">
+          <span class="btn-text">Sign Out</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Main content -->
+    <main class="dashboard-content" role="main">
+
+      <!-- Header -->
+      <div class="dashboard-header">
+        <h1 class="greeting">System Administration</h1>
+        <p class="dashboard-subtitle">Monitor registered users, unlock accounts, and manage system parameters.</p>
+      </div>
+
+      <!-- Stats grid (KPIs) -->
+      <div class="stats-grid" role="list" aria-label="System statistics">
+
+        <div class="stat-card" role="listitem">
+          <div class="stat-icon purple" aria-hidden="true">👥</div>
+          <div class="stat-label">Total Accounts</div>
+          <div class="stat-value" id="kpi-total">0</div>
+        </div>
+
+        <div class="stat-card" role="listitem">
+          <div class="stat-icon green" aria-hidden="true">👑</div>
+          <div class="stat-label">Administrators</div>
+          <div class="stat-value" id="kpi-admins">0</div>
+        </div>
+
+        <div class="stat-card" role="listitem">
+          <div class="stat-icon amber" aria-hidden="true">🔒</div>
+          <div class="stat-label">Locked Accounts</div>
+          <div class="stat-value" id="kpi-locked">0</div>
+        </div>
+
+        <div class="stat-card" role="listitem">
+          <div class="stat-icon blue" aria-hidden="true">📱</div>
+          <div class="stat-label">2FA Active</div>
+          <div class="stat-value" id="kpi-2fa">0</div>
+        </div>
+
+        <div class="stat-card" role="listitem">
+          <div class="stat-icon red" aria-hidden="true">🛑</div>
+          <div class="stat-label">Deactivated</div>
+          <div class="stat-value" id="kpi-inactive">0</div>
+        </div>
+
+      </div>
+
+      <!-- Panel: User Management -->
+      <div class="panel" aria-label="User Management">
+        <h2 class="panel-title"><span>🛠️</span> User Directory</h2>
+
+        <div class="filters-row">
+          <div class="search-wrap">
+            <span class="search-icon" aria-hidden="true">🔍</span>
+            <input type="text" id="search-input" class="search-input" placeholder="Search by username or email..." />
+          </div>
+        </div>
+
+        <div class="table-container">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Username</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>2FA</th>
+                <th>Locked</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="user-table-body">
+              <tr>
+                <td colspan="7" class="text-center text-muted" style="padding: 2rem;">Loading directory...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Pagination -->
+        <div class="pagination">
+          <div class="pagination-info" id="pagination-info">Showing page 1 of 1</div>
+          <div class="pagination-actions">
+            <button id="prev-page-btn" class="btn btn-outline btn-pagination" disabled>Previous</button>
+            <button id="next-page-btn" class="btn btn-outline btn-pagination" disabled>Next</button>
+          </div>
+        </div>
+
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Toast notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- CSRF Holder -->
+  <input type="hidden" id="csrf-token" value="" />
+
+  <script>
+    let currentPage = 1;
+    const limit = 10;
+    let currentSearch = '';
+
+    // Toast show helper
+    function showToast(message, isError = false) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.className = 'toast show ' + (isError ? 'toast-error' : 'toast-success');
+      setTimeout(() => {
+        toast.classList.remove('show');
+      }, 4000);
+    }
+
+    // Refresh CSRF Token
+    async function refreshCsrf() {
+      try {
+        const res = await fetch('/auth/csrf-token');
+        const data = await res.json();
+        document.getElementById('csrf-token').value = data.csrfToken;
+        return data.csrfToken;
+      } catch (err) {
+        console.error('Failed to fetch CSRF token:', err);
+      }
+    }
+
+    // Fetch and render statistics
+    async function loadStats() {
+      try {
+        const res = await fetch('/admin/api/stats');
+        if (res.status === 403) {
+          window.location.href = '/dashboard';
+          return;
+        }
+        const data = await res.json();
+        document.getElementById('kpi-total').textContent = data.total;
+        document.getElementById('kpi-admins').textContent = data.admins;
+        document.getElementById('kpi-locked').textContent = data.locked;
+        document.getElementById('kpi-2fa').textContent = data.with2fa;
+        document.getElementById('kpi-inactive').textContent = data.inactive;
+      } catch (err) {
+        console.error('Failed to load stats:', err);
+      }
+    }
+
+    // Fetch and render user directory
+    async function loadUsers() {
+      try {
+        const res = await fetch(`/admin/api/users?page=${currentPage}&limit=${limit}&search=${encodeURIComponent(currentSearch)}`);
+        const data = await res.json();
+        
+        const tbody = document.getElementById('user-table-body');
+        tbody.innerHTML = '';
+
+        if (!data.users || data.users.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="7" class="text-center text-muted" style="padding: 2rem;">No matching accounts found.</td></tr>`;
+          document.getElementById('pagination-info').textContent = 'Showing 0 accounts';
+          document.getElementById('prev-page-btn').disabled = true;
+          document.getElementById('next-page-btn').disabled = true;
+          return;
+        }
+
+        data.users.forEach(user => {
+          const tr = document.createElement('tr');
+
+          // Username cell
+          const tdUsername = document.createElement('td');
+          tdUsername.textContent = user.username;
+          tdUsername.className = 'mono';
+
+          // Email cell
+          const tdEmail = document.createElement('td');
+          tdEmail.textContent = user.email;
+
+          // Role cell
+          const tdRole = document.createElement('td');
+          const roleBadge = document.createElement('span');
+          roleBadge.textContent = user.role;
+          roleBadge.className = `role-badge ${user.role}`;
+          tdRole.appendChild(roleBadge);
+
+          // 2FA status
+          const td2fa = document.createElement('td');
+          td2fa.textContent = user.totp_enabled ? '✅ Active' : '❌ Disabled';
+          td2fa.style.fontSize = '0.85rem';
+
+          // Lock status
+          const tdLocked = document.createElement('td');
+          const isLocked = user.locked_until && Number(user.locked_until) > Date.now();
+          tdLocked.textContent = isLocked ? '⚠️ Locked' : '✅ Open';
+          tdLocked.style.fontSize = '0.85rem';
+
+          // Account status toggle (is_active)
+          const tdStatus = document.createElement('td');
+          const switchLabel = document.createElement('label');
+          switchLabel.className = 'switch';
+          switchLabel.ariaLabel = `Toggle active state for ${user.username}`;
+          
+          const checkbox = document.createElement('input');
+          checkbox.type = 'checkbox';
+          checkbox.checked = user.is_active === 1;
+          // Disable status checkbox for self
+          if (user.username.toLowerCase() === document.getElementById('nav-username').textContent.trim().toLowerCase()) {
+            checkbox.disabled = true;
+          }
+          checkbox.addEventListener('change', () => toggleUserStatus(user.id, checkbox.checked));
+
+          const slider = document.createElement('span');
+          slider.className = 'slider';
+
+          switchLabel.appendChild(checkbox);
+          switchLabel.appendChild(slider);
+          tdStatus.appendChild(switchLabel);
+
+          // Actions
+          const tdActions = document.createElement('td');
+          const actionWrap = document.createElement('div');
+          actionWrap.className = 'action-group';
+
+          // Toggle Role button (admin <-> user)
+          if (user.username.toLowerCase() !== document.getElementById('nav-username').textContent.trim().toLowerCase()) {
+            const btnRole = document.createElement('button');
+            btnRole.className = 'btn btn-outline btn-action-small';
+            btnRole.textContent = user.role === 'admin' ? 'Demote' : 'Promote';
+            btnRole.addEventListener('click', () => changeUserRole(user.id, user.role === 'admin' ? 'user' : 'admin'));
+            actionWrap.appendChild(btnRole);
+          }
+
+          // Unlock button
+          if (isLocked) {
+            const btnUnlock = document.createElement('button');
+            btnUnlock.className = 'btn btn-primary btn-action-small';
+            btnUnlock.textContent = 'Unlock';
+            btnUnlock.addEventListener('click', () => unlockUserAccount(user.id));
+            actionWrap.appendChild(btnUnlock);
+          }
+
+          // Reset 2FA button
+          if (user.totp_enabled) {
+            const btnReset2fa = document.createElement('button');
+            btnReset2fa.className = 'btn btn-outline btn-action-small';
+            btnReset2fa.textContent = 'Reset 2FA';
+            btnReset2fa.addEventListener('click', () => resetUser2fa(user.id));
+            actionWrap.appendChild(btnReset2fa);
+          }
+
+          // Delete button
+          if (user.username.toLowerCase() !== document.getElementById('nav-username').textContent.trim().toLowerCase()) {
+            const btnDelete = document.createElement('button');
+            btnDelete.className = 'btn btn-danger btn-action-small';
+            btnDelete.textContent = 'Delete';
+            btnDelete.addEventListener('click', () => deleteUserAccount(user.id));
+            actionWrap.appendChild(btnDelete);
+          }
+
+          tdActions.appendChild(actionWrap);
+
+          tr.appendChild(tdUsername);
+          tr.appendChild(tdEmail);
+          tr.appendChild(tdRole);
+          tr.appendChild(td2fa);
+          tr.appendChild(tdLocked);
+          tr.appendChild(tdStatus);
+          tr.appendChild(tdActions);
+
+          tbody.appendChild(tr);
+        });
+
+        // Update pagination
+        document.getElementById('pagination-info').textContent = `Showing page ${currentPage} of ${data.pages || 1}`;
+        document.getElementById('prev-page-btn').disabled = currentPage === 1;
+        document.getElementById('next-page-btn').disabled = currentPage >= (data.pages || 1);
+
+      } catch (err) {
+        console.error('Failed to load users directory:', err);
+      }
+    }
+
+    // Toggle active status
+    async function toggleUserStatus(userId, isActive) {
+      const csrf = await refreshCsrf();
+      try {
+        const res = await fetch(`/admin/api/users/${userId}/status`, {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-Token': csrf
+          },
+          body: JSON.stringify({ is_active: isActive })
+        });
+        const data = await res.json();
+        if (res.status === 200) {
+          showToast(data.message);
+          loadStats();
+        } else {
+          showToast(data.errors ? data.errors[0] : 'Failed to update user status.', true);
+          loadUsers(); // Revert checkbox
+        }
+      } catch (err) {
+        showToast('Connection error.', true);
+        loadUsers();
+      }
+    }
+
+    // Change user role
+    async function changeUserRole(userId, newRole) {
+      const csrf = await refreshCsrf();
+      try {
+        const res = await fetch(`/admin/api/users/${userId}/role`, {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-Token': csrf
+          },
+          body: JSON.stringify({ role: newRole })
+        });
+        const data = await res.json();
+        if (res.status === 200) {
+          showToast(data.message);
+          loadStats();
+          loadUsers();
+        } else {
+          showToast(data.errors ? data.errors[0] : 'Failed to update role.', true);
+        }
+      } catch (err) {
+        showToast('Connection error.', true);
+      }
+    }
+
+    // Unlock account
+    async function unlockUserAccount(userId) {
+      const csrf = await refreshCsrf();
+      try {
+        const res = await fetch(`/admin/api/users/${userId}/unlock`, {
+          method: 'PATCH',
+          headers: {
+            'X-CSRF-Token': csrf
+          }
+        });
+        const data = await res.json();
+        if (res.status === 200) {
+          showToast(data.message);
+          loadStats();
+          loadUsers();
+        } else {
+          showToast(data.error || 'Failed to unlock account.', true);
+        }
+      } catch (err) {
+        showToast('Connection error.', true);
+      }
+    }
+
+    // Reset 2FA
+    async function resetUser2fa(userId) {
+      if (!confirm('Are you sure you want to disable and reset 2FA for this user?')) return;
+      const csrf = await refreshCsrf();
+      try {
+        const res = await fetch(`/admin/api/users/${userId}/reset-2fa`, {
+          method: 'PATCH',
+          headers: {
+            'X-CSRF-Token': csrf
+          }
+        });
+        const data = await res.json();
+        if (res.status === 200) {
+          showToast(data.message);
+          loadStats();
+          loadUsers();
+        } else {
+          showToast(data.error || 'Failed to reset 2FA.', true);
+        }
+      } catch (err) {
+        showToast('Connection error.', true);
+      }
+    }
+
+    // Delete user
+    async function deleteUserAccount(userId) {
+      if (!confirm('WARNING: Are you sure you want to permanently delete this user account? This action cannot be undone.')) return;
+      const csrf = await refreshCsrf();
+      try {
+        const res = await fetch(`/admin/api/users/${userId}`, {
+          method: 'DELETE',
+          headers: {
+            'X-CSRF-Token': csrf
+          }
+        });
+        const data = await res.json();
+        if (res.status === 200) {
+          showToast(data.message);
+          loadStats();
+          loadUsers();
+        } else {
+          showToast(data.errors ? data.errors[0] : (data.error || 'Failed to delete user.'), true);
+        }
+      } catch (err) {
+        showToast('Connection error.', true);
+      }
+    }
+
+    // Sign out handler
+    document.getElementById('logout-btn').addEventListener('click', async () => {
+      const csrf = document.getElementById('csrf-token').value;
+      try {
+        const res = await fetch('/auth/logout', {
+          method: 'POST',
+          headers: {
+            'X-CSRF-Token': csrf
+          }
+        });
+        const data = await res.json();
+        window.location.href = data.redirect || '/';
+      } catch (err) {
+        window.location.href = '/';
+      }
+    });
+
+    // Search bar event
+    document.getElementById('search-input').addEventListener('input', (e) => {
+      currentSearch = e.target.value;
+      currentPage = 1;
+      loadUsers();
+    });
+
+    // Pagination buttons events
+    document.getElementById('prev-page-btn').addEventListener('click', () => {
+      if (currentPage > 1) {
+        currentPage--;
+        loadUsers();
+      }
+    });
+
+    document.getElementById('next-page-btn').addEventListener('click', () => {
+      currentPage++;
+      loadUsers();
+    });
+
+    // Initial page load
+    document.addEventListener('DOMContentLoaded', async () => {
+      // Get initial CSRF
+      await refreshCsrf();
+      
+      // Load nav username
+      try {
+        const meRes = await fetch('/api/me');
+        if (meRes.status === 200) {
+          const meData = await meRes.json();
+          document.getElementById('nav-username').textContent = meData.user.username;
+        }
+      } catch(e){}
+
+      // Load initial dashboard data
+      loadStats();
+      loadUsers();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SecureApp — Login</title>
+  <meta name="description" content="Sign in to SecureApp — your secure, protected account portal." />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <main class="page" role="main">
+    <div class="card">
+
+      <!-- Brand -->
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">🔐</div>
+        <span class="brand-name">SecureApp</span>
+      </div>
+
+      <h1 class="card-title">Welcome back</h1>
+      <p class="card-subtitle">Sign in to your account to continue</p>
+
+      <!-- Alert banner -->
+      <div id="form-alert" class="alert" style="display:none;" role="alert" aria-live="polite"></div>
+
+      <!-- Login form -->
+      <form id="login-form" novalidate autocomplete="on">
+
+        <div class="form-group">
+          <label for="username">Username</label>
+          <div class="input-wrap">
+            <input
+              type="text"
+              id="username"
+              name="username"
+              autocomplete="username"
+              placeholder="your_username"
+              required
+              aria-required="true"
+              aria-describedby="username-hint"
+            />
+            <span class="input-icon" aria-hidden="true">👤</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <div class="input-wrap">
+            <input
+              type="password"
+              id="password"
+              name="password"
+              autocomplete="current-password"
+              placeholder="••••••••"
+              required
+              aria-required="true"
+            />
+            <span class="input-icon" aria-hidden="true">🔑</span>
+            <button type="button" class="toggle-pw" id="toggle-pw" aria-label="Toggle password visibility">👁</button>
+          </div>
+        </div>
+
+        <div class="mt-2">
+          <button type="submit" id="login-btn" class="btn btn-primary">
+            <span class="btn-text">Sign In</span>
+          </button>
+        </div>
+
+      </form>
+
+      <div class="divider">or</div>
+
+      <p class="text-center text-muted">
+        Don't have an account?
+        <a href="/register.html" class="link" id="go-register">Create one</a>
+      </p>
+
+    </div>
+  </main>
+
+  <script src="/js/main.js"></script>
+</body>
+</html>

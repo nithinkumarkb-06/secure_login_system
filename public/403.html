@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SecureApp — 403 Forbidden</title>
+  <meta name="description" content="Access denied - you do not have permission to view this page." />
+  <link rel="stylesheet" href="/css/style.css" />
+  <style>
+    .error-card {
+      text-align: center;
+      padding: 3rem 2rem;
+    }
+    .error-icon {
+      font-size: 4rem;
+      margin-bottom: 1rem;
+      animation: pulse 2s infinite ease-in-out;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+  </style>
+</head>
+<body>
+  <main class="page" role="main">
+    <div class="card error-card">
+      <div class="error-icon" aria-hidden="true">🛡️</div>
+      <h1 class="card-title" style="color: var(--clr-accent-2);">403 Forbidden</h1>
+      <p class="card-subtitle" style="margin-bottom: 2rem;">
+        Access Denied. You do not have the required administrative privileges to view this section.
+      </p>
+      
+      <div>
+        <a href="/dashboard" class="btn btn-primary" style="display: inline-block; text-decoration: none; line-height: 2.8rem; height: 2.8rem; padding: 0 2rem; text-align: center;">
+          Back to Dashboard
+        </a>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

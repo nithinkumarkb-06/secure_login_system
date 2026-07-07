@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SecureApp — Dashboard</title>
+  <meta name="description" content="Your secure account dashboard." />
+  <link rel="stylesheet" href="/css/style.css" />
+  <style>
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(120%);
+      background: #1e2130;
+      border: 1px solid var(--clr-border);
+      border-radius: 99px;
+      padding: 0.7rem 1.5rem;
+      font-size: 0.88rem;
+      color: var(--clr-text);
+      box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+      transition: transform 0.4s cubic-bezier(0.4,0,0.2,1);
+      z-index: 999;
+      white-space: nowrap;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+    .toast-success { border-color: rgba(34,197,94,0.4); color: #86efac; }
+    .toast-info    { border-color: rgba(108,99,255,0.4); color: #a5b4fc; }
+
+    /* Animated security score gradient */
+    #scoreGrad stop:first-child { stop-color: var(--clr-accent); }
+    #scoreGrad stop:last-child  { stop-color: var(--clr-accent-2); }
+
+    .nav-btn-logout {
+      padding: 0.45rem 1rem;
+      font-size: 0.82rem;
+      width: auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="dashboard-layout" id="dashboard-root">
+
+    <!-- Navigation -->
+    <nav class="nav" role="navigation" aria-label="Main navigation">
+      <div class="nav-brand">
+        <div class="brand-icon" aria-hidden="true" style="width:32px;height:32px;font-size:0.9rem;">🔐</div>
+        <span class="brand-name">SecureApp</span>
+      </div>
+
+      <div class="nav-actions">
+        <div class="nav-user">
+          <div class="nav-avatar user-initial" aria-hidden="true">?</div>
+          <span id="nav-username" class="nav-username" aria-label="Logged in user"></span>
+        </div>
+        <button id="logout-btn" class="btn btn-outline nav-btn-logout" aria-label="Log out">
+          <span class="btn-text">Sign Out</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Main content -->
+    <main class="dashboard-content" role="main">
+
+      <!-- Header -->
+      <div class="dashboard-header">
+        <h1 class="greeting" id="greeting">Loading...</h1>
+        <p class="dashboard-subtitle">Here's an overview of your account security</p>
+      </div>
+
+      <!-- Stats grid -->
+      <div class="stats-grid" role="list" aria-label="Account information">
+
+        <div class="stat-card" role="listitem">
+          <div class="stat-icon purple" aria-hidden="true">👤</div>
+          <div class="stat-label">Username</div>
+          <div class="stat-value" id="stat-username">—</div>
+        </div>
+
+        <div class="stat-card" role="listitem">
+          <div class="stat-icon green" aria-hidden="true">✉️</div>
+          <div class="stat-label">Email</div>
+          <div class="stat-value" id="stat-email" style="font-size:0.88rem;">—</div>
+        </div>
+
+        <div class="stat-card" role="listitem">
+          <div class="stat-icon amber" aria-hidden="true">📅</div>
+          <div class="stat-label">Member Since</div>
+          <div class="stat-value" id="stat-member-since" style="font-size:0.85rem;">—</div>
+        </div>
+
+      </div>
+
+      <!-- Security score -->
+      <div class="panel" aria-label="Security score">
+        <h2 class="panel-title"><span>🛡️</span> Security Score</h2>
+
+        <div class="score-ring-wrap">
+          <svg class="score-ring" viewBox="0 0 80 80" role="img" aria-label="Security score ring">
+            <defs>
+              <linearGradient id="scoreGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%"/>
+                <stop offset="100%"/>
+              </linearGradient>
+            </defs>
+            <circle class="track" cx="40" cy="40" r="35"/>
+            <circle class="fill"  cx="40" cy="40" r="35"/>
+            <text class="score-text" id="score-value" x="40" y="40">0%</text>
+          </svg>
+
+          <div class="score-info">
+            <h3>Account Protection</h3>
+            <p id="score-desc">Calculating your security score...</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Security settings -->
+      <div class="panel" aria-label="Security settings">
+        <h2 class="panel-title"><span>⚙️</span> Security Settings</h2>
+
+        <div class="security-item" role="region" aria-label="Password security">
+          <div class="security-item-info">
+            <div class="security-item-label">Password</div>
+            <div class="security-item-desc">Secured with bcrypt hashing (cost factor 12)</div>
+          </div>
+          <span class="badge badge-enabled" aria-label="Password is secured">Active</span>
+        </div>
+
+        <div class="security-item" role="region" aria-label="Session management">
+          <div class="security-item-info">
+            <div class="security-item-label">Session Management</div>
+            <div class="security-item-desc">Server-side sessions with httpOnly, sameSite cookies</div>
+          </div>
+          <span class="badge badge-enabled" aria-label="Session management active">Active</span>
+        </div>
+
+        <div class="security-item" role="region" aria-label="CSRF protection">
+          <div class="security-item-info">
+            <div class="security-item-label">CSRF Protection</div>
+            <div class="security-item-desc">All state-changing requests require a CSRF token</div>
+          </div>
+          <span class="badge badge-enabled" aria-label="CSRF protection active">Active</span>
+        </div>
+
+        <div class="security-item" role="region" aria-label="Two-factor authentication">
+          <div class="security-item-info">
+            <div class="security-item-label">Two-Factor Authentication (2FA)</div>
+            <div class="security-item-desc">TOTP via Google Authenticator or similar app</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:0.75rem;">
+            <span class="badge" id="2fa-badge" aria-live="polite">—</span>
+            <button id="toggle-2fa-btn" class="btn btn-primary" style="width:auto;padding:0.5rem 1rem;font-size:0.82rem;">
+              <span class="btn-text">Enable 2FA</span>
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Toast notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- ── Modal: Setup 2FA ──────────────────────────────────────── -->
+  <div class="modal-overlay" id="setup2fa-modal" role="dialog" aria-modal="true" aria-labelledby="setup2fa-title">
+    <div class="modal">
+      <button class="modal-close" aria-label="Close modal">✕</button>
+      <h2 class="modal-title" id="setup2fa-title">🔐 Enable 2FA</h2>
+      <p class="modal-subtitle">
+        Scan this QR code with Google Authenticator, Authy, or any TOTP app,
+        then enter the 6-digit code below to confirm.
+      </p>
+
+      <div id="form-alert" style="display:none;"></div>
+      <div id="setup-alert" class="alert" style="display:none;" role="alert" aria-live="polite"></div>
+
+      <div class="qr-wrap">
+        <img id="qr-img" src="" alt="2FA QR Code — scan with your authenticator app" width="160" height="160" />
+      </div>
+
+      <p style="font-size:0.78rem;color:var(--clr-text-muted);text-align:center;margin-bottom:0.4rem;">
+        Can't scan? Enter this secret manually:
+      </p>
+      <div class="secret-code" id="totp-secret" title="Click to copy" role="button" tabindex="0" aria-label="TOTP secret key, click to copy">—</div>
+
+      <form id="confirm2fa-form" novalidate>
+        <div class="form-group">
+          <label for="setup-otp">Verification Code</label>
+          <div class="input-wrap">
+            <input
+              type="text"
+              id="setup-otp"
+              name="token"
+              inputmode="numeric"
+              maxlength="6"
+              placeholder="000000"
+              autocomplete="one-time-code"
+              required
+              style="text-align:center;font-size:1.5rem;letter-spacing:0.3em;padding-left:1rem;"
+            />
+          </div>
+        </div>
+        <button type="submit" id="confirm2fa-btn" class="btn btn-primary">
+          <span class="btn-text">Confirm & Enable 2FA</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ── Modal: Disable 2FA ─────────────────────────────────────── -->
+  <div class="modal-overlay" id="disable2fa-modal" role="dialog" aria-modal="true" aria-labelledby="disable2fa-title">
+    <div class="modal">
+      <button class="modal-close" aria-label="Close modal">✕</button>
+      <h2 class="modal-title" id="disable2fa-title">⚠️ Disable 2FA</h2>
+      <p class="modal-subtitle">
+        Enter your current password to confirm. Disabling 2FA reduces your account security.
+      </p>
+
+      <div id="disable-alert" class="alert" style="display:none;" role="alert" aria-live="polite"></div>
+
+      <form id="disable2fa-form" novalidate>
+        <div class="form-group">
+          <label for="disable-password">Current Password</label>
+          <div class="input-wrap">
+            <input
+              type="password"
+              id="disable-password"
+              name="password"
+              autocomplete="current-password"
+              placeholder="••••••••"
+              required
+            />
+            <span class="input-icon" aria-hidden="true">🔑</span>
+          </div>
+        </div>
+        <button type="submit" id="disable2fa-btn" class="btn btn-danger">
+          <span class="btn-text">Disable 2FA</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script src="/js/main.js"></script>
+  <script>
+    // Set nav username from dashboard data (non-blocking)
+    document.addEventListener('DOMContentLoaded', () => {
+      fetch('/api/me').then(r => r.json()).then(data => {
+        const el = document.getElementById('nav-username');
+        if (el && data.user) el.textContent = data.user.username;
+      }).catch(() => {});
+    });
+  </script>
+</body>
+</html>

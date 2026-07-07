@@ -1,0 +1,33 @@
+{
+  "name": "secure-web-app",
+  "version": "1.0.0",
+  "description": "A secure login system with bcrypt password hashing, session management, CSRF protection, rate limiting, and optional 2FA.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js"
+  },
+  "keywords": ["security", "authentication", "2fa", "bcrypt", "express"],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "node-sqlite3-wasm": "^0.8.59",
+    "session-file-store": "^1.5.0",
+    "csurf": "^1.11.0",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "express-rate-limit": "^7.3.1",
+    "express-session": "^1.18.0",
+    "express-validator": "^7.1.0",
+    "helmet": "^7.1.0",
+    "qrcode": "^1.5.3",
+    "speakeasy": "^2.0.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.4"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

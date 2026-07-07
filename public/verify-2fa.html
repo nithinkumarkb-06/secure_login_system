@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SecureApp — Two-Factor Authentication</title>
+  <meta name="description" content="Verify your identity with your authenticator app." />
+  <link rel="stylesheet" href="/css/style.css" />
+  <style>
+    .otp-group { text-align: center; }
+    .otp-group input {
+      text-align: center;
+      font-size: 2rem;
+      letter-spacing: 0.4em;
+      padding: 0.85rem 1rem;
+      font-family: var(--font-mono);
+      max-width: 240px;
+      margin: 0 auto;
+    }
+    .authenticator-icon {
+      font-size: 3.5rem;
+      text-align: center;
+      margin-bottom: 1rem;
+      animation: pulse 2s ease infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50%       { transform: scale(1.08); }
+    }
+  </style>
+</head>
+<body>
+  <main class="page" role="main">
+    <div class="card">
+
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">🔐</div>
+        <span class="brand-name">SecureApp</span>
+      </div>
+
+      <div class="authenticator-icon" aria-hidden="true">📱</div>
+
+      <h1 class="card-title text-center">Two-Factor Verification</h1>
+      <p class="card-subtitle text-center">Enter the 6-digit code from your authenticator app</p>
+
+      <div id="form-alert" class="alert" style="display:none;" role="alert" aria-live="polite"></div>
+
+      <form id="verify2fa-form" novalidate>
+        <div class="form-group otp-group">
+          <label for="token" class="text-center">Authentication Code</label>
+          <div class="input-wrap" style="display:flex; justify-content:center;">
+            <input
+              type="text"
+              id="token"
+              name="token"
+              inputmode="numeric"
+              pattern="[0-9]{6}"
+              maxlength="6"
+              placeholder="000000"
+              autocomplete="one-time-code"
+              required
+              aria-required="true"
+              aria-label="6-digit authentication code"
+              style="max-width:220px; text-align:center; font-size:1.8rem; letter-spacing:0.3em; padding-left:1rem;"
+            />
+          </div>
+        </div>
+
+        <div class="alert alert-info mt-2" style="margin-bottom:1rem;">
+          <span>ℹ️</span>
+          <span>Codes refresh every 30 seconds. Enter the current code shown in your app.</span>
+        </div>
+
+        <button type="submit" id="verify2fa-btn" class="btn btn-primary">
+          <span class="btn-text">Verify Code</span>
+        </button>
+      </form>
+
+      <p class="text-center text-muted mt-2">
+        <a href="/" class="link" id="back-to-login">← Back to login</a>
+      </p>
+
+    </div>
+  </main>
+
+  <script src="/js/main.js"></script>
+</body>
+</html>
